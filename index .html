@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>超ポケモン・イラストギャラリー</title>
+    <style>
+        /* -----------------------------------------
+           1. 全体の設定（プロっぽいダークモード）
+           ----------------------------------------- */
+        :root {
+            --bg-color: #0a0a12; /* 深い夜空のような黒 */
+            --text-color: #e0e0e0;
+            --accent-purple: #9d4edd; /* 画像の雷の紫 */
+            --accent-red: #ff357a;    /* 画像の炎の赤 */
+            --accent-blue: #24feff;   /* 電撃の青 */
+            --card-bg: #161625;      /* 少し明るい黒 */
+            --font-main: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+        }
+
+       body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden; /* 横スクロール防止 */
+            position: relative;
+        }
+
+        /* -----------------------------------------
+           全体背景画像の設定
+           ----------------------------------------- */
+        body::before {
+            content: "";
+            position: fixed; /* 画面をスクロールしても背景を固定する */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* ここに背景にしたい画像のファイル名を入れます */
+            background-image: url('site-bg.png'); 
+            background-size: cover; /* 画面いっぱいに広げる */
+            background-position: center;
+            /* 画像を薄くするためのフィルター設定（透明度と明るさ） */
+            opacity: 0.08; /* ★ここを「0.05〜0.15」の間で調整すると薄さを変えられます */
+            z-index: -2; /* 一番奥に配置 */
+            pointer-events: none; /* クリックなどの邪魔をしない */
+        }
+        /* -----------------------------------------
+           2. ヒーローセクション（メイン画像エリア）
+           ----------------------------------------- */
+        .hero {
+            position: relative;
+            width: 100%;
+            height: 80vh; /* 画面の高さの80%を使用 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* 背景画像の設定（提示された画像を使用） */
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* ここで画像を読み込みます */
+            background-image: url('back-pokemon.png'); 
+            background-size: cover;
+            background-position: center;
+            filter: blur(5px) brightness(0.6); /* 背景は少しぼかして暗く */
+            transform: scale(1.1); /* ぼかしの端を隠すため少し拡大 */
+            z-index: -1;
+        }
+
+        /* メインのポケモン画像（中央に配置） */
+        .hero-img {
+            max-height: 90%;
+            max-width: 90%;
+            object-fit: contain;
+            z-index: 1;
+            filter: drop-shadow(0 0 20px var(--accent-purple)); /* 紫の光を纏わせる */
+            animation: float 4s ease-in-out infinite; /* ゆっくり浮遊させる */
+        }
+
+        /* タイトルエリア */
+        .hero-content {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 2;
+            width: 100%;
+        }
+
+        .main-title {
+            font-size: 3rem;
+            font-weight: 900;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            /* ネオンテキストエフェクト */
+            color: #fff;
+            text-shadow: 0 0 10px var(--accent-blue), 
+                         0 0 20px var(--accent-blue), 
+                         0 0 30px var(--accent-purple);
+        }
+
+        .sub-title {
+            font-size: 1.2rem;
+            color: var(--accent-red);
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        /* -----------------------------------------
+           3. ギャラリーセクション
+           ----------------------------------------- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 40px;
+            color: #fff;
+            border-bottom: 2px solid var(--accent-purple);
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        /* -----------------------------------------
+           4. プロ風カードデザイン
+           ----------------------------------------- */
+        .pokemon-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+            cursor: pointer; /* ★のせたときに指マークにする */
+        }
+
+        /* ホバー時の動き（拡大＆光る） */
+        .pokemon-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 10px 30px rgba(157, 78, 221, 0.3);
+            border-color: var(--accent-blue);
+        }
+
+        .card-img-wrapper {
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+        }
+
+        .pokemon-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        /* ホバー時に画像自体も少し動かす */
+        .pokemon-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .card-info {
+            padding: 20px;
+        }
+
+        .p-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #fff;
+            margin: 0 0 10px 0;
+        }
+
+        .p-type {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #000;
+            background: linear-gradient(45deg, var(--accent-blue), var(--accent-purple));
+        }
+
+        .p-desc {
+            font-size: 0.9rem;
+            color: #aaa;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        /* -----------------------------------------
+           ★新しく追加：拡大画面（モーダル）のデザイン
+           ----------------------------------------- */
+        .modal {
+            display: none; /* 最初は隠しておく */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9); /* 背景を暗く */
+            z-index: 1000; /* 一番手前に */
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 85vh;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(36, 254, 255, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1); /* 開いたときに少し大きくなるアニメーション */
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-btn:hover {
+            color: var(--accent-red);
+        }
+
+        /* -----------------------------------------
+           5. アニメーション & フッター
+           ----------------------------------------- */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            font-size: 0.8rem;
+            color: #555;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* スマホ対応（レスポンシブ） */
+        @media (max-width: 768px) {
+            .main-title { font-size: 2rem; }
+            .hero { height: 60vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ヒーローセクション：ここに提示画像をドーンと表示 -->
+    <header class="hero">
+        <div class="hero-bg"></div> <!-- 背景ぼかし -->
+        <img src="main-pokemon.png" alt="最強の古代ポケモン" class="hero-img"> <!-- メイン画像 -->
+        <div class="hero-content">
+            <h1 class="main-title">LEGENDARY AI POKEMON</h1>
+            <p class="sub-title">雷と炎を操る、未知の古代種を発見！</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2 class="section-title">発見されたポケモンたち</h2>
+
+        <div class="gallery-grid">
+
+            <!-- カード1：クリックすると「main-pokemon.png」が拡大するよう設定 -->
+            <div class="pokemon-card" onclick="openModal('main-pokemon.png')">
+                <div class="card-img-wrapper">
+                    <img src="main-pokemon.png" alt="ポケモンのイラスト">
+                </div>
+                <div class="card-info">
+                    <div class="p-name">ゼロヴァルキ</div>
+                    <span class="p-type">でんき / ドラゴン</span>
+                    <p class="p-desc">時空の歪みから現れたとされる古の竜。全身のメカニカルな装甲から無限の電気エネルギーを生み出す。</p>
+                </div>
+            </div>
+
+            <!-- カード2：クリックすると「main-pokemon2.png」が拡大するよう設定 -->
+            <div class="pokemon-card" onclick="openModal('main-pokemon2.png')">
+                <div class="card-img-wrapper">
+                    <img src="main-pokemon2.png" alt="ポケモンのイラスト">
+                </div>
+                <div class="card-info">
+                    <div class="p-name">ソルアーラ</div>
+                    <span class="p-type">ゴースト/はがね</span>
+                    <p class="p-desc">お子様と一緒に、AIで生成したポケモンの説明文をここに書いてください。</p>
+                </div>
+            </div>
+         <!-- カード2：クリックすると「main-pokemon2.png」が拡大するよう設定 -->
+            <div class="pokemon-card" onclick="openModal('magumadon.png')">
+                <div class="card-img-wrapper">
+                    <img src="magumadon.png" alt="ポケモンのイラスト">
+                </div>
+                <div class="card-info">
+                    <div class="p-name">マグマドン</div>
+                    <span class="p-type">ほのお/じめん</span>
+                    <p class="p-desc">お子様と一緒に、AIで生成したポケモンの説明文をここに書いてください。</p>
+                </div>
+            </div>
+            <!-- 今後、ここに <div class="pokemon-card" onclick="openModal('画像のパス')">...</div> を追加していく -->
+
+        </div>
+    </main>
+
+    <!-- ★新しく追加：拡大表示用のパーツ -->
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="close-btn">&times;</span>
+        <img class="modal-content" id="modalImg">
+    </div>
+
+    <footer>
+        <p>※このサイトは個人のファンサイトであり、株式会社ポケモン、任天堂、その他の権利者とは一切関係ありません。</p>
+        <p>Generated by Family AI Project</p>
+    </footer>
+
+    <!-- ★新しく追加：クリックで拡大・縮小させるプログラム -->
+    <script>
+        const modal = document.getElementById("imageModal");
+        const modalImg = document.getElementById("modalImg");
+
+        function openModal(imageSrc) {
+            modal.style.display = "flex";
+            setTimeout(() => {
+                modal.classList.add("show");
+            }, 10);
+            modalImg.src = imageSrc;
+        }
+
+        function closeModal() {
+            modal.classList.remove("show");
+            setTimeout(() => {
+                modal.style.display = "none";
+            }, 300);
+        }
+    </script>
+
+</body>
+</html>
